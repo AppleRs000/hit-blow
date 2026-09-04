@@ -1,33 +1,906 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ヒット＆ブロー</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ヒット＆ブロー 2人対戦</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:linear-gradient(135deg,#eaf4ff,#dce9f7);color:#263445}.wrap{width:min(96vw,700px);margin:auto;padding:14px 8px 28px}.card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 14px 40px #0002}h1{text-align:center;margin:0;font-size:clamp(30px,8vw,44px)}.sub{text-align:center;color:#69788a;margin:4px 0 14px}.target{text-align:center;background:#f3f7fb;border-radius:16px;padding:10px;margin-bottom:12px}.target small{display:block;color:#718096}.target strong{font-size:30px;letter-spacing:.2em;color:#23364d}.inputrow{display:flex;gap:8px;justify-content:center}input{width:210px;max-width:65%;height:52px;border:2px solid #b7c7d8;border-radius:12px;text-align:center;font-size:28px;letter-spacing:.25em;font-weight:800}button{border:0;border-radius:12px;min-height:46px;padding:10px 16px;font-size:16px;font-weight:800;cursor:pointer;background:#315d86;color:white}button:disabled{opacity:.45}.status{text-align:center;min-height:28px;margin:10px 0;font-weight:800}.stats{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:10px 0}.badge{background:#eef4f9;border-radius:999px;padding:7px 13px;font-weight:700}.history{margin-top:14px}.history h2{font-size:18px;margin:0 0 7px}table{width:100%;border-collapse:collapse}th,td{padding:8px;text-align:center;border-bottom:1px solid #e4e9ee}th{background:#edf3f8}td.guess{font-size:20px;font-weight:800;letter-spacing:.12em}.hit,.blow{font-weight:900}.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:15px}.controls button{background:#5a7188}.note{text-align:center;color:#788796;font-size:12px;margin:13px 0 0;line-height:1.6}.best{margin-top:12px;text-align:center;background:#fff7dc;border-radius:12px;padding:9px;font-weight:700}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Hiragino Kaku Gothic ProN",
+    Meiryo,
+    sans-serif;
+
+  background: linear-gradient(135deg, #eaf4ff, #dce9f7);
+  color: #263445;
+}
+
+main {
+  width: min(96vw, 680px);
+  margin: auto;
+  background: white;
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+h1 {
+  text-align: center;
+  margin: 0;
+  font-size: clamp(28px, 8vw, 42px);
+}
+
+.subtitle {
+  text-align: center;
+  color: #687789;
+  margin-bottom: 18px;
+}
+
+/* 秘密の数字 */
+.secret {
+  text-align: center;
+  background: #f1f6fa;
+  border-radius: 15px;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.secret small {
+  display: block;
+  color: #708091;
+}
+
+#secret {
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 0.18em;
+}
+
+/* プレイヤー表示 */
+#turn {
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.player1 {
+  color: #1769aa;
+}
+
+.player2 {
+  color: #c44536;
+}
+
+/* 入力 */
+.input-area {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+#guess {
+  width: 210px;
+  height: 55px;
+  border: 2px solid #aebfd0;
+  border-radius: 12px;
+
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+
+  letter-spacing: 0.2em;
+}
+
+#guess:focus {
+  outline: none;
+  border-color: #315d86;
+}
+
+#judge {
+  height: 55px;
+  border: none;
+  border-radius: 12px;
+
+  background: #315d86;
+  color: white;
+
+  font-size: 17px;
+  font-weight: bold;
+
+  padding: 0 18px;
+}
+
+#judge:active {
+  transform: scale(0.97);
+}
+
+#judge:disabled {
+  opacity: 0.5;
+}
+
+/* メッセージ */
+#status {
+  text-align: center;
+  min-height: 30px;
+
+  margin: 12px 0;
+
+  font-weight: bold;
+  font-size: 17px;
+}
+
+/* 回数 */
+.score {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.score div {
+  flex: 1;
+
+  text-align: center;
+
+  background: #edf3f8;
+
+  border-radius: 15px;
+
+  padding: 10px;
+
+  font-weight: bold;
+}
+
+.score strong {
+  display: block;
+  font-size: 28px;
+}
+
+/* 勝敗 */
+#result {
+  text-align: center;
+
+  font-size: 30px;
+  font-weight: bold;
+
+  min-height: 40px;
+
+  margin: 10px 0;
+}
+
+/* 履歴 */
+h2 {
+  font-size: 19px;
+  margin-top: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px;
+  text-align: center;
+
+  border-bottom: 1px solid #e2e8ee;
+}
+
+th {
+  background: #edf3f8;
+}
+
+.guess-number {
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+}
+
+/* ボタン */
+.controls {
+  text-align: center;
+  margin-top: 18px;
+}
+
+#again {
+  height: 50px;
+
+  border: none;
+  border-radius: 12px;
+
+  background: #5a7188;
+  color: white;
+
+  font-size: 16px;
+  font-weight: bold;
+
+  padding: 0 20px;
+}
+
+/* 説明 */
+.note {
+  text-align: center;
+
+  color: #788796;
+
+  font-size: 12px;
+
+  line-height: 1.7;
+
+  margin-top: 15px;
+}
+
+/* スマホ */
+@media (max-width: 430px) {
+
+  main {
+    padding: 15px;
+  }
+
+  .input-area {
+    gap: 5px;
+  }
+
+  #guess {
+    width: 190px;
+    max-width: 68%;
+  }
+
+  #judge {
+    padding: 0 12px;
+  }
+
+}
 </style>
 </head>
-<body><div class="wrap"><div class="card">
-<h1>🎯 ヒット＆ブロー</h1><p class="sub">4つの数字を当てよう！</p>
-<div class="target"><small>コンピューターが決めた4桁の数字</small><strong id="secret">？？？？</strong></div>
-<div class="inputrow"><input id="guess" inputmode="numeric" maxlength="4" placeholder="4桁" autocomplete="off"><button id="guessBtn">判定！</button></div>
-<div id="status" class="status">数字を入力して「判定！」を押してね</div>
-<div class="stats"><div class="badge">🎯 挑戦回数：<span id="count">0</span>回</div><div class="badge">🏆 ベスト：<span id="best">—</span>回</div></div>
-<div class="best" id="message">同じ数字は使われません。</div>
-<div class="history"><h2>📋 これまでの予想</h2><table><thead><tr><th>回</th><th>予想</th><th>Hit</th><th>Blow</th></tr></thead><tbody id="history"></tbody></table></div>
-<div class="controls"><button id="reset">🔄 もう一度遊ぶ</button><button id="clearBest">🏆 ベスト記録を消す</button></div>
-<p class="note">Hit：数字も場所も正しい<br>Blow：数字は入っているが場所が違う</p>
-</div></div>
+
+
+<body>
+
+<main>
+
+<h1>🎯 ヒット＆ブロー</h1>
+
+<div class="subtitle">
+1台のスマホで2人対戦！
+</div>
+
+
+<!-- 秘密の数字 -->
+
+<div class="secret">
+
+<small>
+コンピューターが秘密の4桁を決めました
+</small>
+
+<div id="secret">
+？？？？
+</div>
+
+</div>
+
+
+<!-- 現在のプレイヤー -->
+
+<div id="turn" class="player1">
+🔵 Player 1 の番
+</div>
+
+
+<!-- 入力 -->
+
+<div class="input-area">
+
+<input
+  id="guess"
+  type="text"
+  inputmode="numeric"
+  maxlength="4"
+  placeholder="4桁"
+  autocomplete="off"
+>
+
+<button
+  id="judge"
+  type="button"
+>
+判定！
+</button>
+
+</div>
+
+
+<!-- メッセージ -->
+
+<div id="status">
+4種類の数字を入力してね
+</div>
+
+
+<!-- 回数 -->
+
+<div class="score">
+
+<div class="player1">
+
+🔵 Player 1
+
+<strong id="score1">
+0
+</strong>
+
+回
+
+</div>
+
+
+<div class="player2">
+
+🔴 Player 2
+
+<strong id="score2">
+0
+</strong>
+
+回
+
+</div>
+
+</div>
+
+
+<!-- 勝敗 -->
+
+<div id="result"></div>
+
+
+<!-- 履歴 -->
+
+<h2>
+📋 対戦履歴
+</h2>
+
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+人
+</th>
+
+<th>
+予想
+</th>
+
+<th>
+Hit
+</th>
+
+<th>
+Blow
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody id="history">
+
+</tbody>
+
+</table>
+
+
+<!-- もう一度 -->
+
+<div class="controls">
+
+<button
+  id="again"
+  type="button"
+>
+🔄 もう一度対戦
+</button>
+
+</div>
+
+
+<p class="note">
+
+Hit：数字も場所も正しい<br>
+
+Blow：数字は入っているが場所が違う<br>
+
+先に4 Hitしたプレイヤーの勝ち！
+
+</p>
+
+
+</main>
+
+
 <script>
-let secret="",count=0,finished=false,best=Number(localStorage.getItem("hitblowBest")||0);
-const $=id=>document.getElementById(id),input=$("guess"),btn=$("guessBtn");
-function makeSecret(){let a=[0,1,2,3,4,5,6,7,8,9];for(let i=9;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,4).join("")}
-function updateBest(){$("best").textContent=best?best+"回":"—"}
-function init(){secret=makeSecret();count=0;finished=false;$("secret").textContent="？？？？";$("count").textContent="0";$("history").innerHTML="";$("status").textContent="数字を入力して「判定！」を押してね";input.value="";input.disabled=false;btn.disabled=false;input.focus()}
-function beep(freq=520,duration=.09){try{let A=window.AudioContext||window.webkitAudioContext;if(!A)return;let a=new A(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration)}catch(e){}}
-function valid(s){return /^\d{4}$/.test(s)&&new Set(s).size===4}
-function judge(s){let hit=0,blow=0;for(let i=0;i<4;i++){if(s[i]===secret[i])hit++;else if(secret.includes(s[i]))blow++}return{hit,blow}}
-function submit(){if(finished)return;let s=input.value.trim();if(!valid(s)){$("status").textContent="⚠️ 4種類の数字を入力してね（例：4271）";beep(180,.12);return}count++;$("count").textContent=count;let r=judge(s),tr=document.createElement("tr");tr.innerHTML=`<td>${count}</td><td class="guess">${s}</td><td class="hit">${r.hit}</td><td class="blow">${r.blow}</td>`;$("history").prepend(tr);if(r.hit===4){finished=true;$("secret").textContent=secret;$("status").textContent=`🎉 正解！ ${count}回でクリア！`;if(!best||count<best){best=count;localStorage.setItem("hitblowBest",best);$("message").textContent="🏆 新記録！"}else $("message").textContent="おめでとう！";input.disabled=true;btn.disabled=true;beep(880,.18);setTimeout(()=>beep(1040,.22),100)}else{$("status").textContent=`結果：${r.hit} Hit / ${r.blow} Blow`;input.value="";input.focus();beep(520,.08)}}
-btn.onclick=submit;input.addEventListener("keydown",e=>{if(e.key==="Enter")submit()});$("reset").onclick=init;$("clearBest").onclick=()=>{best=0;localStorage.removeItem("hitblowBest");updateBest();$("message").textContent="ベスト記録をリセットしました。"};updateBest();init();
-</script></body></html>
+
+/* =========================
+   ゲームの基本設定
+========================= */
+
+var answer = "";
+
+var currentPlayer = 1;
+
+var attempts = [0, 0];
+
+var finished = false;
+
+
+/* =========================
+   HTMLの部品を取得
+========================= */
+
+var input =
+  document.getElementById("guess");
+
+var judgeButton =
+  document.getElementById("judge");
+
+var turn =
+  document.getElementById("turn");
+
+var status =
+  document.getElementById("status");
+
+var history =
+  document.getElementById("history");
+
+var result =
+  document.getElementById("result");
+
+
+/* =========================
+   秘密の数字を作る
+========================= */
+
+function createAnswer() {
+
+  var digits = [
+    "0","1","2","3","4",
+    "5","6","7","8","9"
+  ];
+
+
+  /* 数字をシャッフル */
+
+  for (
+    var i = digits.length - 1;
+    i > 0;
+    i--
+  ) {
+
+    var j =
+      Math.floor(Math.random() * (i + 1));
+
+    var temp =
+      digits[i];
+
+    digits[i] =
+      digits[j];
+
+    digits[j] =
+      temp;
+  }
+
+
+  /* 最初の4個を秘密の数字にする */
+
+  return digits
+    .slice(0, 4)
+    .join("");
+}
+
+
+/* =========================
+   ゲーム開始
+========================= */
+
+function startGame() {
+
+  answer =
+    createAnswer();
+
+  currentPlayer =
+    1;
+
+  attempts =
+    [0, 0];
+
+  finished =
+    false;
+
+
+  document.getElementById("secret")
+    .textContent = "？？？？";
+
+
+  document.getElementById("score1")
+    .textContent = "0";
+
+  document.getElementById("score2")
+    .textContent = "0";
+
+
+  history.innerHTML = "";
+
+  result.textContent = "";
+
+
+  input.value = "";
+
+  input.disabled = false;
+
+  judgeButton.disabled = false;
+
+
+  updateTurn();
+
+
+  status.textContent =
+    "4種類の数字を入力してね";
+
+
+  /* 入力欄にカーソル */
+
+  setTimeout(function() {
+
+    input.focus();
+
+  }, 100);
+
+}
+
+
+/* =========================
+   プレイヤー表示
+========================= */
+
+function updateTurn() {
+
+  if (currentPlayer === 1) {
+
+    turn.textContent =
+      "🔵 Player 1 の番";
+
+    turn.className =
+      "player1";
+
+  } else {
+
+    turn.textContent =
+      "🔴 Player 2 の番";
+
+    turn.className =
+      "player2";
+
+  }
+
+}
+
+
+/* =========================
+   入力チェック
+========================= */
+
+function validGuess(value) {
+
+  /* 4桁の数字か */
+
+  if (!/^[0-9]{4}$/.test(value)) {
+
+    return false;
+
+  }
+
+
+  /* 同じ数字がないか */
+
+  var unique =
+    new Set(value.split(""));
+
+  if (unique.size !== 4) {
+
+    return false;
+
+  }
+
+
+  return true;
+
+}
+
+
+/* =========================
+   Hit / Blow判定
+========================= */
+
+function checkGuess(value) {
+
+  var hit = 0;
+
+  var blow = 0;
+
+
+  for (var i = 0; i < 4; i++) {
+
+    /* 場所も数字も同じ */
+
+    if (value[i] === answer[i]) {
+
+      hit++;
+
+    }
+
+    /* 数字は入っている */
+
+    else if (
+      answer.indexOf(value[i]) !== -1
+    ) {
+
+      blow++;
+
+    }
+
+  }
+
+
+  return {
+
+    hit: hit,
+
+    blow: blow
+
+  };
+
+}
+
+
+/* =========================
+   履歴に追加
+========================= */
+
+function addHistory(value, data) {
+
+  var row =
+    document.createElement("tr");
+
+
+  var playerName =
+    currentPlayer === 1
+      ? "🔵 P1"
+      : "🔴 P2";
+
+
+  row.innerHTML =
+
+    "<td>" +
+    playerName +
+    "</td>" +
+
+    "<td class='guess-number'>" +
+    value +
+    "</td>" +
+
+    "<td>" +
+    data.hit +
+    "</td>" +
+
+    "<td>" +
+    data.blow +
+    "</td>";
+
+
+  history.insertBefore(
+    row,
+    history.firstChild
+  );
+
+}
+
+
+/* =========================
+   判定ボタン
+========================= */
+
+function submitGuess() {
+
+  /* ゲーム終了後は何もしない */
+
+  if (finished) {
+
+    return;
+
+  }
+
+
+  var value =
+    input.value.trim();
+
+
+  /* 入力チェック */
+
+  if (!validGuess(value)) {
+
+    status.textContent =
+      "⚠️ 4種類の数字を使った4桁を入力してね";
+
+    return;
+
+  }
+
+
+  /* 判定 */
+
+  var data =
+    checkGuess(value);
+
+
+  /* 回数 */
+
+  attempts[currentPlayer - 1]++;
+
+
+  document.getElementById(
+    "score" + currentPlayer
+  ).textContent =
+    attempts[currentPlayer - 1];
+
+
+  /* 履歴 */
+
+  addHistory(
+    value,
+    data
+  );
+
+
+  /* 正解 */
+
+  if (data.hit === 4) {
+
+    finished = true;
+
+
+    document.getElementById("secret")
+      .textContent = answer;
+
+
+    if (currentPlayer === 1) {
+
+      result.textContent =
+        "🔵 Player 1 🏆 WIN!";
+
+    } else {
+
+      result.textContent =
+        "🔴 Player 2 🏆 WIN!";
+
+    }
+
+
+    status.textContent =
+      "🎉 正解！";
+
+
+    input.disabled = true;
+
+    judgeButton.disabled = true;
+
+
+    return;
+
+  }
+
+
+  /* 不正解 */
+
+  status.textContent =
+    data.hit +
+    " Hit / " +
+    data.blow +
+    " Blow";
+
+
+  input.value = "";
+
+
+  /* プレイヤー交代 */
+
+  if (currentPlayer === 1) {
+
+    currentPlayer = 2;
+
+  } else {
+
+    currentPlayer = 1;
+
+  }
+
+
+  updateTurn();
+
+
+  setTimeout(function() {
+
+    input.focus();
+
+  }, 100);
+
+}
+
+
+/* =========================
+   判定ボタンを押したとき
+========================= */
+
+judgeButton.addEventListener(
+  "click",
+  submitGuess
+);
+
+
+/* =========================
+   Enterキーでも判定
+========================= */
+
+input.addEventListener(
+  "keydown",
+  function(event) {
+
+    if (event.key === "Enter") {
+
+      event.preventDefault();
+
+      submitGuess();
+
+    }
+
+  }
+);
+
+
+/* =========================
+   もう一度対戦
+========================= */
+
+document.getElementById("again")
+  .addEventListener(
+    "click",
+    startGame
+  );
+
+
+/* =========================
+   最初のゲーム開始
+========================= */
+
+startGame();
+
+</script>
+
+</body>
+</html>
