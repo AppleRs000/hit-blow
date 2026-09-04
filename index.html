@@ -1,153 +1,293 @@
 <!DOCTYPE html>
+
 <html lang="ja">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ヒット＆ブロー 2人対戦</title>
+<title>どうぶつ・ヒット＆ブロー</title>
 
 <style>
+
 * {
+
   box-sizing: border-box;
+
 }
 
 body {
+
   margin: 0;
+
   padding: 15px;
+
   font-family:
+
     -apple-system,
+
     BlinkMacSystemFont,
+
     "Hiragino Kaku Gothic ProN",
+
     Meiryo,
+
     sans-serif;
 
-  background: linear-gradient(135deg, #eaf4ff, #dce9f7);
+  background: linear-gradient(135deg, #fff4d9, #e5f3ff);
+
   color: #263445;
+
 }
 
 main {
+
   width: min(96vw, 680px);
+
   margin: auto;
+
   background: white;
+
   border-radius: 22px;
+
   padding: 20px;
+
   box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+
 }
 
 h1 {
+
   text-align: center;
+
   margin: 0;
+
   font-size: clamp(28px, 8vw, 42px);
+
 }
 
 .subtitle {
+
   text-align: center;
+
   color: #687789;
+
   margin-bottom: 18px;
+
 }
 
-/* 秘密の数字 */
 .secret {
+
   text-align: center;
+
   background: #f1f6fa;
+
   border-radius: 15px;
+
   padding: 12px;
+
   margin-bottom: 15px;
+
 }
 
 .secret small {
+
   display: block;
+
   color: #708091;
+
 }
 
 #secret {
-  font-size: 30px;
-  font-weight: bold;
-  letter-spacing: 0.18em;
+
+  font-size: 38px;
+
+  letter-spacing: 0.12em;
+
+  min-height: 50px;
+
 }
 
-/* プレイヤー表示 */
 #turn {
+
   text-align: center;
+
   font-size: 25px;
+
   font-weight: bold;
+
   margin: 15px 0;
+
 }
 
 .player1 {
+
   color: #1769aa;
+
 }
 
 .player2 {
+
   color: #c44536;
+
 }
 
-/* 入力 */
-.input-area {
-  display: flex;
-  justify-content: center;
+.animal-buttons {
+
+  display: grid;
+
+  grid-template-columns: repeat(6, 1fr);
+
   gap: 8px;
+
+  margin: 15px 0;
+
 }
 
-#guess {
-  width: 210px;
-  height: 55px;
-  border: 2px solid #aebfd0;
-  border-radius: 12px;
+.animal-button {
+
+  border: 2px solid #d5dee7;
+
+  background: #ffffff;
+
+  border-radius: 15px;
+
+  font-size: 35px;
+
+  height: 65px;
+
+  cursor: pointer;
+
+}
+
+.animal-button:active {
+
+  transform: scale(0.94);
+
+}
+
+.animal-button.selected {
+
+  background: #dcecff;
+
+  border-color: #315d86;
+
+  transform: scale(1.05);
+
+}
+
+.selected-area {
 
   text-align: center;
-  font-size: 28px;
-  font-weight: bold;
 
-  letter-spacing: 0.2em;
+  background: #f7f9fb;
+
+  border-radius: 15px;
+
+  padding: 12px;
+
+  margin: 12px 0;
+
 }
 
-#guess:focus {
-  outline: none;
-  border-color: #315d86;
+.selected-label {
+
+  font-size: 13px;
+
+  color: #718096;
+
+}
+
+#selected {
+
+  font-size: 38px;
+
+  min-height: 50px;
+
+  letter-spacing: 0.15em;
+
 }
 
 #judge {
+
+  display: block;
+
+  margin: 12px auto;
+
   height: 55px;
+
   border: none;
+
   border-radius: 12px;
 
   background: #315d86;
+
   color: white;
 
-  font-size: 17px;
+  font-size: 18px;
+
   font-weight: bold;
 
-  padding: 0 18px;
+  padding: 0 30px;
+
 }
 
 #judge:active {
+
   transform: scale(0.97);
+
 }
 
 #judge:disabled {
+
   opacity: 0.5;
+
 }
 
-/* メッセージ */
+#clear {
+
+  display: block;
+
+  margin: auto;
+
+  border: none;
+
+  background: transparent;
+
+  color: #687789;
+
+  font-size: 14px;
+
+}
+
 #status {
+
   text-align: center;
+
   min-height: 30px;
 
   margin: 12px 0;
 
   font-weight: bold;
+
   font-size: 17px;
+
 }
 
-/* 回数 */
 .score {
+
   display: flex;
+
   gap: 10px;
+
   margin: 15px 0;
+
 }
 
 .score div {
+
   flex: 1;
 
   text-align: center;
@@ -159,77 +299,103 @@ h1 {
   padding: 10px;
 
   font-weight: bold;
+
 }
 
 .score strong {
+
   display: block;
+
   font-size: 28px;
+
 }
 
-/* 勝敗 */
 #result {
+
   text-align: center;
 
   font-size: 30px;
+
   font-weight: bold;
 
   min-height: 40px;
 
   margin: 10px 0;
+
 }
 
-/* 履歴 */
 h2 {
+
   font-size: 19px;
+
   margin-top: 18px;
+
 }
 
 table {
+
   width: 100%;
+
   border-collapse: collapse;
+
 }
 
 th,
+
 td {
+
   padding: 8px;
+
   text-align: center;
 
   border-bottom: 1px solid #e2e8ee;
+
 }
 
 th {
+
   background: #edf3f8;
+
 }
 
-.guess-number {
-  font-size: 20px;
-  font-weight: bold;
-  letter-spacing: 0.1em;
+.animal-history {
+
+  font-size: 27px;
+
+  letter-spacing: 0.08em;
+
 }
 
-/* ボタン */
 .controls {
+
   text-align: center;
+
   margin-top: 18px;
+
 }
 
 #again {
+
   height: 50px;
 
   border: none;
+
   border-radius: 12px;
 
   background: #5a7188;
+
   color: white;
 
   font-size: 16px;
+
   font-weight: bold;
 
   padding: 0 20px;
+
 }
 
-/* 説明 */
 .note {
+
   text-align: center;
 
   color: #788796;
@@ -239,97 +405,120 @@ th {
   line-height: 1.7;
 
   margin-top: 15px;
+
 }
 
-/* スマホ */
 @media (max-width: 430px) {
 
   main {
+
     padding: 15px;
+
   }
 
-  .input-area {
-    gap: 5px;
+  .animal-button {
+
+    font-size: 30px;
+
+    height: 58px;
+
   }
 
-  #guess {
-    width: 190px;
-    max-width: 68%;
-  }
+  #selected {
 
-  #judge {
-    padding: 0 12px;
+    font-size: 34px;
+
   }
 
 }
-</style>
-</head>
 
+</style>
+
+</head>
 
 <body>
 
 <main>
 
-<h1>🎯 ヒット＆ブロー</h1>
+<h1>🐾 どうぶつ<br>ヒット＆ブロー</h1>
 
 <div class="subtitle">
+
 1台のスマホで2人対戦！
+
 </div>
-
-
-<!-- 秘密の数字 -->
 
 <div class="secret">
 
 <small>
-コンピューターが秘密の4桁を決めました
+
+コンピューターが秘密のどうぶつ4つを決めました
+
 </small>
 
 <div id="secret">
+
 ？？？？
-</div>
 
 </div>
 
-
-<!-- 現在のプレイヤー -->
+</div>
 
 <div id="turn" class="player1">
+
 🔵 Player 1 の番
+
 </div>
 
+<div class="animal-buttons">
 
-<!-- 入力 -->
+<button class="animal-button" data-animal="🐶">🐶</button>
 
-<div class="input-area">
+<button class="animal-button" data-animal="🐱">🐱</button>
 
-<input
-  id="guess"
-  type="text"
-  inputmode="numeric"
-  maxlength="4"
-  placeholder="4桁"
-  autocomplete="off"
->
+<button class="animal-button" data-animal="🐸">🐸</button>
 
-<button
-  id="judge"
-  type="button"
->
+<button class="animal-button" data-animal="🐵">🐵</button>
+
+<button class="animal-button" data-animal="🦁">🦁</button>
+
+<button class="animal-button" data-animal="🐼">🐼</button>
+
+</div>
+
+<div class="selected-area">
+
+<div class="selected-label">
+
+あなたの予想
+
+</div>
+
+<div id="selected">
+
+－ － － －
+
+</div>
+
+</div>
+
+<button id="judge">
+
 判定！
+
 </button>
 
-</div>
+<button id="clear">
 
+選び直す
 
-<!-- メッセージ -->
+</button>
 
 <div id="status">
-4種類の数字を入力してね
+
+どうぶつを4つ選んでね
+
 </div>
-
-
-<!-- 回数 -->
 
 <div class="score">
 
@@ -338,20 +527,23 @@ th {
 🔵 Player 1
 
 <strong id="score1">
+
 0
+
 </strong>
 
 回
 
 </div>
-
 
 <div class="player2">
 
 🔴 Player 2
 
 <strong id="score2">
+
 0
+
 </strong>
 
 回
@@ -360,18 +552,13 @@ th {
 
 </div>
 
-
-<!-- 勝敗 -->
-
 <div id="result"></div>
 
-
-<!-- 履歴 -->
-
 <h2>
-📋 対戦履歴
-</h2>
 
+📋 対戦履歴
+
+</h2>
 
 <table>
 
@@ -379,26 +566,15 @@ th {
 
 <tr>
 
-<th>
-人
-</th>
+<th>人</th>
 
-<th>
-予想
-</th>
+<th>予想</th>
 
-<th>
-Hit
-</th>
-
-<th>
-Blow
-</th>
+<th>結果</th>
 
 </tr>
 
 </thead>
-
 
 <tbody id="history">
 
@@ -406,259 +582,368 @@ Blow
 
 </table>
 
-
-<!-- もう一度 -->
-
 <div class="controls">
 
-<button
-  id="again"
-  type="button"
->
+<button id="again">
+
 🔄 もう一度対戦
+
 </button>
 
 </div>
 
-
 <p class="note">
 
-Hit：数字も場所も正しい<br>
+<strong>Hit</strong>：どうぶつも場所も同じ<br>
 
-Blow：数字は入っているが場所が違う<br>
+<strong>Blow</strong>：どうぶつは同じだが場所が違う<br>
+
+同じどうぶつは2回使えません<br>
 
 先に4 Hitしたプレイヤーの勝ち！
 
 </p>
 
-
 </main>
-
 
 <script>
 
-/* =========================
-   ゲームの基本設定
-========================= */
+var animals = [
 
-var answer = "";
+  "🐶",
+
+  "🐱",
+
+  "🐸",
+
+  "🐵",
+
+  "🦁",
+
+  "🐼"
+
+];
+
+var answer = [];
 
 var currentPlayer = 1;
 
 var attempts = [0, 0];
 
+var selected = [];
+
 var finished = false;
 
+var buttons =
 
-/* =========================
-   HTMLの部品を取得
-========================= */
+  document.querySelectorAll(".animal-button");
 
-var input =
-  document.getElementById("guess");
+var selectedArea =
+
+  document.getElementById("selected");
 
 var judgeButton =
+
   document.getElementById("judge");
 
+var clearButton =
+
+  document.getElementById("clear");
+
 var turn =
+
   document.getElementById("turn");
 
 var status =
+
   document.getElementById("status");
 
 var history =
+
   document.getElementById("history");
 
 var result =
+
   document.getElementById("result");
 
-
-/* =========================
-   秘密の数字を作る
-========================= */
+/* 秘密のどうぶつを作る */
 
 function createAnswer() {
 
-  var digits = [
-    "0","1","2","3","4",
-    "5","6","7","8","9"
-  ];
+  var list =
 
-
-  /* 数字をシャッフル */
+    animals.slice();
 
   for (
-    var i = digits.length - 1;
+
+    var i = list.length - 1;
+
     i > 0;
+
     i--
+
   ) {
 
     var j =
-      Math.floor(Math.random() * (i + 1));
+
+      Math.floor(
+
+        Math.random() * (i + 1)
+
+      );
 
     var temp =
-      digits[i];
 
-    digits[i] =
-      digits[j];
+      list[i];
 
-    digits[j] =
+    list[i] =
+
+      list[j];
+
+    list[j] =
+
       temp;
+
   }
 
+  return list.slice(0, 4);
 
-  /* 最初の4個を秘密の数字にする */
-
-  return digits
-    .slice(0, 4)
-    .join("");
 }
 
-
-/* =========================
-   ゲーム開始
-========================= */
+/* ゲーム開始 */
 
 function startGame() {
 
   answer =
+
     createAnswer();
 
   currentPlayer =
+
     1;
 
   attempts =
+
     [0, 0];
 
+  selected =
+
+    [];
+
   finished =
+
     false;
 
-
   document.getElementById("secret")
+
     .textContent = "？？？？";
 
-
   document.getElementById("score1")
+
     .textContent = "0";
 
   document.getElementById("score2")
-    .textContent = "0";
 
+    .textContent = "0";
 
   history.innerHTML = "";
 
   result.textContent = "";
 
+  status.textContent =
 
-  input.value = "";
-
-  input.disabled = false;
-
-  judgeButton.disabled = false;
-
+    "どうぶつを4つ選んでね";
 
   updateTurn();
 
+  updateSelected();
 
-  status.textContent =
-    "4種類の数字を入力してね";
+  buttons.forEach(function(button) {
 
+    button.classList.remove("selected");
 
-  /* 入力欄にカーソル */
+  });
 
-  setTimeout(function() {
-
-    input.focus();
-
-  }, 100);
+  judgeButton.disabled = false;
 
 }
 
-
-/* =========================
-   プレイヤー表示
-========================= */
+/* プレイヤー表示 */
 
 function updateTurn() {
 
   if (currentPlayer === 1) {
 
     turn.textContent =
+
       "🔵 Player 1 の番";
 
     turn.className =
+
       "player1";
 
   } else {
 
     turn.textContent =
+
       "🔴 Player 2 の番";
 
     turn.className =
+
       "player2";
 
   }
 
 }
 
+/* 選択したどうぶつを表示 */
 
-/* =========================
-   入力チェック
-========================= */
+function updateSelected() {
 
-function validGuess(value) {
+  if (selected.length === 0) {
 
-  /* 4桁の数字か */
+    selectedArea.textContent =
 
-  if (!/^[0-9]{4}$/.test(value)) {
+      "－ － － －";
 
-    return false;
-
-  }
-
-
-  /* 同じ数字がないか */
-
-  var unique =
-    new Set(value.split(""));
-
-  if (unique.size !== 4) {
-
-    return false;
+    return;
 
   }
 
+  var text = "";
 
-  return true;
+  for (var i = 0; i < selected.length; i++) {
+
+    text += selected[i] + " ";
+
+  }
+
+  while (selected.length + text.length < 4) {
+
+    break;
+
+  }
+
+  selectedArea.textContent =
+
+    text;
 
 }
 
+/* どうぶつを選ぶ */
 
-/* =========================
-   Hit / Blow判定
-========================= */
+buttons.forEach(function(button) {
 
-function checkGuess(value) {
+  button.addEventListener(
+
+    "click",
+
+    function() {
+
+      if (finished) {
+
+        return;
+
+      }
+
+      var animal =
+
+        button.dataset.animal;
+
+      /* すでに4つ選んでいたら何もしない */
+
+      if (selected.length >= 4) {
+
+        status.textContent =
+
+          "⚠️ 4つまで選べます";
+
+        return;
+
+      }
+
+      /* 同じどうぶつを選べない */
+
+      if (selected.indexOf(animal) !== -1) {
+
+        status.textContent =
+
+          "⚠️ 同じどうぶつは選べません";
+
+        return;
+
+      }
+
+      selected.push(animal);
+
+      button.classList.add("selected");
+
+      updateSelected();
+
+      status.textContent =
+
+        selected.length +
+
+        " / 4 つ選択中";
+
+    }
+
+  );
+
+});
+
+/* 選び直す */
+
+clearButton.addEventListener(
+
+  "click",
+
+  function() {
+
+    if (finished) {
+
+      return;
+
+    }
+
+    selected = [];
+
+    buttons.forEach(function(button) {
+
+      button.classList.remove("selected");
+
+    });
+
+    updateSelected();
+
+    status.textContent =
+
+      "どうぶつを4つ選んでね";
+
+  }
+
+);
+
+/* 判定 */
+
+function checkGuess(guess) {
 
   var hit = 0;
 
   var blow = 0;
 
-
   for (var i = 0; i < 4; i++) {
 
-    /* 場所も数字も同じ */
-
-    if (value[i] === answer[i]) {
+    if (guess[i] === answer[i]) {
 
       hit++;
 
     }
 
-    /* 数字は入っている */
-
     else if (
-      answer.indexOf(value[i]) !== -1
+
+      answer.indexOf(guess[i]) !== -1
+
     ) {
 
       blow++;
@@ -666,7 +951,6 @@ function checkGuess(value) {
     }
 
   }
-
 
   return {
 
@@ -678,229 +962,196 @@ function checkGuess(value) {
 
 }
 
+/* 履歴を追加 */
 
-/* =========================
-   履歴に追加
-========================= */
-
-function addHistory(value, data) {
+function addHistory(guess, data) {
 
   var row =
+
     document.createElement("tr");
 
-
   var playerName =
-    currentPlayer === 1
-      ? "🔵 P1"
-      : "🔴 P2";
 
+    currentPlayer === 1
+
+      ? "🔵 P1"
+
+      : "🔴 P2";
 
   row.innerHTML =
 
     "<td>" +
+
     playerName +
+
     "</td>" +
 
-    "<td class='guess-number'>" +
-    value +
+    "<td class='animal-history'>" +
+
+    guess.join(" ") +
+
     "</td>" +
 
     "<td>" +
+
     data.hit +
-    "</td>" +
 
-    "<td>" +
+    " Hit<br>" +
+
     data.blow +
+
+    " Blow" +
+
     "</td>";
 
-
   history.insertBefore(
+
     row,
+
     history.firstChild
+
   );
 
 }
 
+/* 判定ボタン */
 
-/* =========================
-   判定ボタン
-========================= */
+judgeButton.addEventListener(
 
-function submitGuess() {
+  "click",
 
-  /* ゲーム終了後は何もしない */
+  function() {
 
-  if (finished) {
+    if (finished) {
 
-    return;
+      return;
 
-  }
+    }
 
+    if (selected.length !== 4) {
 
-  var value =
-    input.value.trim();
+      status.textContent =
 
+        "⚠️ どうぶつを4つ選んでね";
 
-  /* 入力チェック */
+      return;
 
-  if (!validGuess(value)) {
+    }
+
+    var data =
+
+      checkGuess(selected);
+
+    attempts[currentPlayer - 1]++;
+
+    document.getElementById(
+
+      "score" + currentPlayer
+
+    ).textContent =
+
+      attempts[currentPlayer - 1];
+
+    addHistory(
+
+      selected,
+
+      data
+
+    );
+
+    /* 4 Hitなら勝利 */
+
+    if (data.hit === 4) {
+
+      finished = true;
+
+      document.getElementById("secret")
+
+        .textContent =
+
+        answer.join(" ");
+
+      if (currentPlayer === 1) {
+
+        result.textContent =
+
+          "🔵 Player 1 🏆 WIN!";
+
+      } else {
+
+        result.textContent =
+
+          "🔴 Player 2 🏆 WIN!";
+
+      }
+
+      status.textContent =
+
+        "🎉 完全正解！";
+
+      judgeButton.disabled = true;
+
+      return;
+
+    }
 
     status.textContent =
-      "⚠️ 4種類の数字を使った4桁を入力してね";
 
-    return;
+      data.hit +
 
-  }
+      " Hit / " +
 
+      data.blow +
 
-  /* 判定 */
+      " Blow";
 
-  var data =
-    checkGuess(value);
+    /* 次のプレイヤーへ */
 
+    selected = [];
 
-  /* 回数 */
+    buttons.forEach(function(button) {
 
-  attempts[currentPlayer - 1]++;
+      button.classList.remove("selected");
 
+    });
 
-  document.getElementById(
-    "score" + currentPlayer
-  ).textContent =
-    attempts[currentPlayer - 1];
-
-
-  /* 履歴 */
-
-  addHistory(
-    value,
-    data
-  );
-
-
-  /* 正解 */
-
-  if (data.hit === 4) {
-
-    finished = true;
-
-
-    document.getElementById("secret")
-      .textContent = answer;
-
+    updateSelected();
 
     if (currentPlayer === 1) {
 
-      result.textContent =
-        "🔵 Player 1 🏆 WIN!";
+      currentPlayer = 2;
 
     } else {
 
-      result.textContent =
-        "🔴 Player 2 🏆 WIN!";
+      currentPlayer = 1;
 
     }
 
-
-    status.textContent =
-      "🎉 正解！";
-
-
-    input.disabled = true;
-
-    judgeButton.disabled = true;
-
-
-    return;
+    updateTurn();
 
   }
 
-
-  /* 不正解 */
-
-  status.textContent =
-    data.hit +
-    " Hit / " +
-    data.blow +
-    " Blow";
-
-
-  input.value = "";
-
-
-  /* プレイヤー交代 */
-
-  if (currentPlayer === 1) {
-
-    currentPlayer = 2;
-
-  } else {
-
-    currentPlayer = 1;
-
-  }
-
-
-  updateTurn();
-
-
-  setTimeout(function() {
-
-    input.focus();
-
-  }, 100);
-
-}
-
-
-/* =========================
-   判定ボタンを押したとき
-========================= */
-
-judgeButton.addEventListener(
-  "click",
-  submitGuess
 );
 
-
-/* =========================
-   Enterキーでも判定
-========================= */
-
-input.addEventListener(
-  "keydown",
-  function(event) {
-
-    if (event.key === "Enter") {
-
-      event.preventDefault();
-
-      submitGuess();
-
-    }
-
-  }
-);
-
-
-/* =========================
-   もう一度対戦
-========================= */
+/* もう一度 */
 
 document.getElementById("again")
+
   .addEventListener(
+
     "click",
+
     startGame
+
   );
 
-
-/* =========================
-   最初のゲーム開始
-========================= */
+/* 最初のゲーム開始 */
 
 startGame();
 
 </script>
 
 </body>
+
 </html>
