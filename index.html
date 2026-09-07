@@ -1,706 +1,489 @@
 <!DOCTYPE html>
-
 <html lang="ja">
-
 <head>
-
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta name="viewport"
-
-      content="width=device-width, initial-scale=1.0">
-
-<title>どうぶつヒット＆ブロー</title>
+<title>どうぶつ Hit & Blow</title>
 
 <style>
 
 * {
-
   box-sizing: border-box;
-
 }
 
 body {
-
   margin: 0;
-
-  padding: 15px;
-
+  padding: 20px 10px 40px;
   font-family:
-
     -apple-system,
-
     BlinkMacSystemFont,
-
+    "Helvetica Neue",
     "Hiragino Kaku Gothic ProN",
-
-    Meiryo,
-
+    "Yu Gothic",
     sans-serif;
-
-  background: linear-gradient(
-
-    135deg,
-
-    #fff4d9,
-
-    #e5f3ff
-
-  );
-
-  color: #263445;
-
+  background: #f4f7fb;
+  color: #333;
 }
 
-main {
-
-  width: min(96vw, 680px);
-
-  margin: auto;
-
-  background: white;
-
-  border-radius: 22px;
-
-  padding: 20px;
-
-  box-shadow:
-
-    0 10px 30px rgba(0,0,0,0.15);
-
+.container {
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 h1 {
-
   text-align: center;
-
-  margin: 0 0 5px;
-
-  font-size:
-
-    clamp(28px, 8vw, 42px);
-
+  font-size: 30px;
+  margin: 10px 0 5px;
 }
 
 .subtitle {
-
   text-align: center;
-
-  color: #687789;
-
-  margin-bottom: 18px;
-
+  color: #666;
+  margin-bottom: 20px;
 }
 
-/* 秘密の答え */
-
-.secret {
-
-  text-align: center;
-
-  background: #f1f6fa;
-
-  border-radius: 15px;
-
-  padding: 12px;
-
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 18px;
   margin-bottom: 15px;
-
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
-.secret small {
+/* プレイヤー表示 */
 
-  display: block;
-
-  color: #708091;
-
-}
-
-#secret {
-
-  font-size: 36px;
-
-  min-height: 50px;
-
-}
-
-/* プレイヤー */
-
-#turn {
-
+.player-box {
   text-align: center;
-
-  font-size: 25px;
-
+  font-size: 24px;
   font-weight: bold;
-
-  margin: 15px 0;
-
+  padding: 14px;
+  border-radius: 14px;
+  margin-bottom: 15px;
 }
 
 .player1 {
-
-  color: #1769aa;
-
+  background: #e6f0ff;
+  color: #1769d1;
 }
 
 .player2 {
-
-  color: #c44536;
-
+  background: #ffe9ed;
+  color: #d63352;
 }
 
-/* 動物ボタン */
+/* コンピューターの答え */
 
-.animal-buttons {
-
-  display: grid;
-
-  grid-template-columns:
-
-    repeat(6, 1fr);
-
-  gap: 8px;
-
-  margin: 15px 0;
-
+.secret-title {
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 8px;
 }
 
-.animal-button {
-
-  border: 2px solid #d5dee7;
-
-  background: white;
-
-  border-radius: 15px;
-
-  font-size: 34px;
-
-  height: 65px;
-
-}
-
-.animal-button:active {
-
-  transform: scale(0.94);
-
-}
-
-.animal-button.selected {
-
-  background: #dcecff;
-
-  border-color: #315d86;
-
+.secret {
+  text-align: center;
+  font-size: 32px;
+  letter-spacing: 8px;
+  min-height: 45px;
 }
 
 /* 選択中 */
 
-.selected-area {
-
+.selected-title {
   text-align: center;
-
-  background: #f7f9fb;
-
-  border-radius: 15px;
-
-  padding: 12px;
-
-  margin: 12px 0;
-
+  font-weight: bold;
+  margin-bottom: 8px;
 }
 
-.selected-label {
-
-  font-size: 13px;
-
-  color: #718096;
-
-}
-
-#selected {
-
-  font-size: 36px;
-
+.selected {
+  text-align: center;
+  font-size: 34px;
   min-height: 50px;
-
+  letter-spacing: 5px;
 }
 
-/* ボタン */
+/* 動物ボタン */
 
-#judge {
+.animal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 15px;
+}
 
-  display: block;
-
-  margin: 12px auto;
-
-  height: 55px;
-
+.animal-button {
   border: none;
+  background: #f1f3f5;
+  border-radius: 15px;
+  padding: 12px 5px;
+  font-size: 42px;
+  cursor: pointer;
+  transition: 0.15s;
+  touch-action: manipulation;
+}
 
-  border-radius: 12px;
+.animal-button:active {
+  transform: scale(0.95);
+}
 
-  background: #315d86;
+.animal-button.selected {
+  background: #cfe2ff;
+  box-shadow: inset 0 0 0 4px #1769d1;
+}
 
+/* 判定ボタン */
+
+button {
+  font-family: inherit;
+}
+
+.judge-button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 15px;
+  border: none;
+  border-radius: 14px;
+  background: #1769d1;
   color: white;
-
-  font-size: 18px;
-
+  font-size: 20px;
   font-weight: bold;
-
-  padding: 0 30px;
-
+  cursor: pointer;
 }
 
-#judge:disabled {
-
-  opacity: 0.5;
-
+.judge-button:disabled {
+  background: #aaa;
+  cursor: default;
 }
 
-#clear {
-
-  display: block;
-
-  margin: auto;
-
+.clear-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
   border: none;
-
-  background: transparent;
-
-  color: #687789;
-
-  font-size: 14px;
-
+  border-radius: 12px;
+  background: #e9ecef;
+  color: #333;
+  font-size: 16px;
+  cursor: pointer;
 }
 
-/* メッセージ */
+/* ステータス */
 
-#status {
-
+.status {
   text-align: center;
-
-  min-height: 30px;
-
-  margin: 12px 0;
-
+  font-size: 20px;
   font-weight: bold;
-
-  font-size: 17px;
-
+  margin-top: 15px;
+  min-height: 30px;
 }
 
-/* 回数 */
+.result {
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+/* スコア */
+
+.score-title {
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
 
 .score {
-
   display: flex;
-
-  gap: 10px;
-
-  margin: 15px 0;
-
-}
-
-.score div {
-
-  flex: 1;
-
+  justify-content: space-around;
   text-align: center;
-
-  background: #edf3f8;
-
-  border-radius: 15px;
-
-  padding: 10px;
-
-  font-weight: bold;
-
 }
 
-.score strong {
+.score-player {
+  width: 45%;
+  padding: 12px;
+  border-radius: 14px;
+  font-weight: bold;
+}
 
+.score-p1 {
+  background: #e6f0ff;
+  color: #1769d1;
+}
+
+.score-p2 {
+  background: #ffe9ed;
+  color: #d63352;
+}
+
+.score-number {
   display: block;
-
-  font-size: 28px;
-
-}
-
-/* 勝者 */
-
-#result {
-
-  text-align: center;
-
   font-size: 30px;
-
-  font-weight: bold;
-
-  min-height: 40px;
-
+  margin-top: 5px;
 }
 
 /* 履歴 */
 
-h2 {
-
-  font-size: 19px;
-
-  margin-top: 18px;
-
-}
-
-table {
-
-  width: 100%;
-
-  border-collapse: collapse;
-
-}
-
-th,
-
-td {
-
-  padding: 8px;
-
+.history-title {
   text-align: center;
-
-  border-bottom:
-
-    1px solid #e2e8ee;
-
+  font-weight: bold;
+  margin-bottom: 10px;
 }
 
-th {
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
 
-  background: #edf3f8;
+.history-table th,
+.history-table td {
+  border-bottom: 1px solid #ddd;
+  padding: 9px 5px;
+  text-align: center;
+}
 
+.history-table th {
+  background: #f8f9fa;
 }
 
 .animal-history {
-
-  font-size: 26px;
-
+  font-size: 22px;
+  letter-spacing: 2px;
 }
 
 /* もう一度 */
 
-.controls {
-
-  text-align: center;
-
-  margin-top: 18px;
-
-}
-
-#again {
-
-  height: 50px;
-
-  border: none;
-
-  border-radius: 12px;
-
-  background: #5a7188;
-
-  color: white;
-
-  font-size: 16px;
-
-  font-weight: bold;
-
-  padding: 0 20px;
-
-}
-
-.note {
-
-  text-align: center;
-
-  color: #788796;
-
-  font-size: 12px;
-
-  line-height: 1.7;
-
+.again-button {
+  width: 100%;
   margin-top: 15px;
-
+  padding: 15px;
+  border: none;
+  border-radius: 14px;
+  background: #28a745;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
-@media (max-width: 430px) {
-
-  main {
-
-    padding: 15px;
-
-  }
-
-  .animal-button {
-
-    font-size: 29px;
-
-    height: 58px;
-
-  }
-
+.rule {
+  line-height: 1.7;
+  font-size: 14px;
+  color: #555;
 }
 
 </style>
-
 </head>
+
 
 <body>
 
-<main>
+<div class="container">
 
-<h1>
+  <h1>🐾 どうぶつ Hit & Blow</h1>
 
-🐾 どうぶつ<br>
+  <div class="subtitle">
+    2人で遊ぶ どうぶつ当てゲーム！
+  </div>
 
-ヒット＆ブロー
 
-</h1>
+  <!-- プレイヤー -->
 
-<div class="subtitle">
+  <div class="card">
 
-1台のスマホで2人対戦！
+    <div id="playerBox" class="player-box player1">
+      🔵 Player 1 の番
+    </div>
+
+    <div class="secret-title">
+      🤖 コンピューターの答え
+    </div>
+
+    <div id="secret" class="secret">
+      ❓ ❓ ❓ ❓
+    </div>
+
+  </div>
+
+
+  <!-- スコア -->
+
+  <div class="card">
+
+    <div class="score-title">
+      🏆 スコア
+    </div>
+
+    <div class="score">
+
+      <div class="score-player score-p1">
+        🔵 Player 1
+        <span id="score1" class="score-number">0</span>
+      </div>
+
+      <div class="score-player score-p2">
+        🔴 Player 2
+        <span id="score2" class="score-number">0</span>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- 選択 -->
+
+  <div class="card">
+
+    <div class="selected-title">
+      選んだどうぶつ
+    </div>
+
+    <div id="selected" class="selected">
+      まだ選んでいません
+    </div>
+
+
+    <div class="animal-grid">
+
+      <button class="animal-button" data-animal="🐶">
+        🐶
+      </button>
+
+      <button class="animal-button" data-animal="🐱">
+        🐱
+      </button>
+
+      <button class="animal-button" data-animal="🐸">
+        🐸
+      </button>
+
+      <button class="animal-button" data-animal="🐵">
+        🐵
+      </button>
+
+      <button class="animal-button" data-animal="🦁">
+        🦁
+      </button>
+
+      <button class="animal-button" data-animal="🐼">
+        🐼
+      </button>
+
+    </div>
+
+
+    <button id="clearButton" class="clear-button">
+      選び直す
+    </button>
+
+
+    <button id="judgeButton" class="judge-button">
+      🔍 判定！
+    </button>
+
+
+    <div id="status" class="status">
+      どうぶつを4つ選んでね
+    </div>
+
+    <div id="result" class="result"></div>
+
+  </div>
+
+
+  <!-- 履歴 -->
+
+  <div class="card">
+
+    <div class="history-title">
+      📋 対戦履歴
+    </div>
+
+    <table class="history-table">
+
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th>予想</th>
+          <th>結果</th>
+        </tr>
+      </thead>
+
+      <tbody id="history">
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- ルール -->
+
+  <div class="card">
+
+    <div class="rule">
+
+      <strong>🎮 ルール</strong>
+
+      <br>
+
+      ① コンピューターが4つのどうぶつを決めます。
+
+      <br>
+
+      ② 6種類のどうぶつから4つ選びます。
+
+      <br>
+
+      ③ 「判定！」を押します。
+
+      <br>
+
+      ④
+      <strong>Hit</strong>＝どうぶつも場所も同じ
+
+      <br>
+
+      ⑤
+      <strong>Blow</strong>＝どうぶつは同じだけど場所が違う
+
+      <br>
+
+      ⑥ 4 Hitになったプレイヤーの勝ち！
+
+    </div>
+
+  </div>
+
+
+  <button id="againButton" class="again-button">
+    🔄 もう一度遊ぶ
+  </button>
+
 
 </div>
 
-<div class="secret">
-
-<small>
-
-コンピューターが秘密のどうぶつ4つを決めました
-
-</small>
-
-<div id="secret">
-
-？？？？
-
-</div>
-
-</div>
-
-<div id="turn" class="player1">
-
-🔵 Player 1 の番
-
-</div>
-
-<div class="animal-buttons">
-
-<button class="animal-button"
-
-        data-animal="🐶">
-
-🐶
-
-</button>
-
-<button class="animal-button"
-
-        data-animal="🐱">
-
-🐱
-
-</button>
-
-<button class="animal-button"
-
-        data-animal="🐸">
-
-🐸
-
-</button>
-
-<button class="animal-button"
-
-        data-animal="🐵">
-
-🐵
-
-</button>
-
-<button class="animal-button"
-
-        data-animal="🦁">
-
-🦁
-
-</button>
-
-<button class="animal-button"
-
-        data-animal="🐼">
-
-🐼
-
-</button>
-
-</div>
-
-<div class="selected-area">
-
-<div class="selected-label">
-
-あなたの予想
-
-</div>
-
-<div id="selected">
-
-－ － － －
-
-</div>
-
-</div>
-
-<button id="judge">
-
-判定！
-
-</button>
-
-<button id="clear">
-
-選び直す
-
-</button>
-
-<div id="status">
-
-どうぶつを4つ選んでね
-
-</div>
-
-<div class="score">
-
-<div class="player1">
-
-🔵 Player 1
-
-<strong id="score1">
-
-0
-
-</strong>
-
-回
-
-</div>
-
-<div class="player2">
-
-🔴 Player 2
-
-<strong id="score2">
-
-0
-
-</strong>
-
-回
-
-</div>
-
-</div>
-
-<div id="result"></div>
-
-<h2>
-
-📋 対戦履歴
-
-</h2>
-
-<table>
-
-<thead>
-
-<tr>
-
-<th>
-
-人
-
-</th>
-
-<th>
-
-予想
-
-</th>
-
-<th>
-
-結果
-
-</th>
-
-</tr>
-
-</thead>
-
-<tbody id="history">
-
-</tbody>
-
-</table>
-
-<div class="controls">
-
-<button id="again">
-
-🔄 もう一度対戦
-
-</button>
-
-</div>
-
-<p class="note">
-
-<strong>Hit</strong>：
-
-どうぶつも場所も同じ<br>
-
-<strong>Blow</strong>：
-
-どうぶつは同じだが場所が違う<br>
-
-同じどうぶつは2回使えません<br>
-
-先に4 Hitしたプレイヤーの勝ち！
-
-</p>
-
-</main>
 
 <script>
 
-/* =========================
-
-   ゲームの基本設定
-
-========================= */
+/* =========================================
+   どうぶつ一覧
+========================================= */
 
 var animals = [
-
   "🐶",
-
   "🐱",
-
   "🐸",
-
   "🐵",
-
   "🦁",
-
   "🐼"
-
 ];
+
+
+/* =========================================
+   ゲームに使う変数
+========================================= */
 
 var answer = [];
 
@@ -712,291 +495,214 @@ var attempts = [0, 0];
 
 var finished = false;
 
-/* =========================
 
-   HTMLの部品を取得
-
-========================= */
+/* =========================================
+   HTML要素を取得
+========================================= */
 
 var buttons =
-
-  document.querySelectorAll(
-
-    ".animal-button"
-
-  );
+  document.querySelectorAll(".animal-button");
 
 var selectedBox =
+  document.getElementById("selected");
 
-  document.getElementById(
+var playerBox =
+  document.getElementById("playerBox");
 
-    "selected"
-
-  );
-
-var turnBox =
-
-  document.getElementById(
-
-    "turn"
-
-  );
-
-var statusBox =
-
-  document.getElementById(
-
-    "status"
-
-  );
-
-var historyBox =
-
-  document.getElementById(
-
-    "history"
-
-  );
+var secretBox =
+  document.getElementById("secret");
 
 var judgeButton =
-
-  document.getElementById(
-
-    "judge"
-
-  );
+  document.getElementById("judgeButton");
 
 var clearButton =
+  document.getElementById("clearButton");
 
-  document.getElementById(
+var againButton =
+  document.getElementById("againButton");
 
-    "clear"
-
-  );
+var statusBox =
+  document.getElementById("status");
 
 var resultBox =
+  document.getElementById("result");
 
-  document.getElementById(
+var historyBox =
+  document.getElementById("history");
 
-    "result"
 
-  );
-
-/* =========================
-
-   秘密の答えを作る
-
-========================= */
+/* =========================================
+   コンピューターの答えを作る
+========================================= */
 
 function createAnswer() {
 
-  var copy =
+  var copy = animals.slice();
 
-    animals.slice();
-
-  copy.sort(
-
-    function() {
-
-      return Math.random() - 0.5;
-
-    }
-
-  );
+  copy.sort(function() {
+    return Math.random() - 0.5;
+  });
 
   return copy.slice(0, 4);
-
 }
 
-/* =========================
 
-   選択した動物を表示
-
-========================= */
+/* =========================================
+   選んだどうぶつを表示
+========================================= */
 
 function showSelected() {
 
   if (selected.length === 0) {
 
     selectedBox.textContent =
-
-      "－ － － －";
+      "まだ選んでいません";
 
     return;
-
   }
 
   selectedBox.textContent =
-
     selected.join(" ");
 
 }
 
-/* =========================
 
+/* =========================================
    プレイヤー表示
-
-========================= */
+========================================= */
 
 function showPlayer() {
 
   if (currentPlayer === 1) {
 
-    turnBox.textContent =
-
+    playerBox.textContent =
       "🔵 Player 1 の番";
 
-    turnBox.className =
-
-      "player1";
+    playerBox.className =
+      "player-box player1";
 
   } else {
 
-    turnBox.textContent =
-
+    playerBox.textContent =
       "🔴 Player 2 の番";
 
-    turnBox.className =
-
-      "player2";
+    playerBox.className =
+      "player-box player2";
 
   }
 
 }
 
-/* =========================
 
-   動物を選ぶ
+/* =========================================
+   どうぶつを選択
+========================================= */
 
-========================= */
+buttons.forEach(function(button) {
 
-buttons.forEach(
+  button.addEventListener(
+    "click",
+    function() {
 
-  function(button) {
+      if (finished) {
+        return;
+      }
 
-    button.addEventListener(
 
-      "click",
+      var animal =
+        button.dataset.animal;
 
-      function() {
 
-        if (finished) {
+      /* すでに選んでいる場合 */
 
-          return;
+      if (selected.indexOf(animal) !== -1) {
 
-        }
-
-        var animal =
-
-          button.getAttribute(
-
-            "data-animal"
-
-          );
-
-        /* 4つ以上は選べない */
-
-        if (selected.length >= 4) {
-
-          statusBox.textContent =
-
-            "⚠️ 4つまで選べます";
-
-          return;
-
-        }
-
-        /* 同じ動物は選べない */
-
-        if (
-
-          selected.indexOf(animal)
-
-          !== -1
-
-        ) {
-
-          statusBox.textContent =
-
-            "⚠️ 同じ動物は選べません";
-
-          return;
-
-        }
-
-        selected.push(animal);
-
-        button.classList.add(
-
-          "selected"
-
-        );
-
-        showSelected();
-
-        statusBox.textContent =
-
-          selected.length +
-
-          " / 4 つ選択中";
+        return;
 
       }
 
-    );
 
-  }
+      /* 4つ以上選べない */
 
-);
+      if (selected.length >= 4) {
 
-/* =========================
+        statusBox.textContent =
+          "⚠️ 4つまでだよ！";
 
+        return;
+
+      }
+
+
+      /* 選択 */
+
+      selected.push(animal);
+
+      button.classList.add("selected");
+
+
+      showSelected();
+
+
+      /* 4つ選んだ */
+
+      if (selected.length === 4) {
+
+        statusBox.textContent =
+          "準備OK！「判定！」を押してね";
+
+      } else {
+
+        statusBox.textContent =
+          "あと " +
+          (4 - selected.length) +
+          " つ選んでね";
+
+      }
+
+    }
+  );
+
+});
+
+
+/* =========================================
    選び直す
-
-========================= */
+========================================= */
 
 clearButton.addEventListener(
-
   "click",
-
   function() {
 
     if (finished) {
-
       return;
-
     }
 
     selected = [];
 
-    buttons.forEach(
 
-      function(button) {
+    buttons.forEach(function(button) {
 
-        button.classList.remove(
+      button.classList.remove(
+        "selected"
+      );
 
-          "selected"
+    });
 
-        );
-
-      }
-
-    );
 
     showSelected();
 
-    statusBox.textContent =
 
+    statusBox.textContent =
       "どうぶつを4つ選んでね";
 
   }
-
 );
 
-/* =========================
 
-   Hit & Blow判定
-
-========================= */
+/* =========================================
+   Hit / Blow判定
+========================================= */
 
 function checkAnswer(guess) {
 
@@ -1004,131 +710,136 @@ function checkAnswer(guess) {
 
   var blow = 0;
 
+
+  /* Hitを数える */
+
   for (
-
     var i = 0;
-
     i < 4;
-
     i++
-
   ) {
 
-    /* 場所も動物も同じ */
-
     if (
-
       guess[i] === answer[i]
-
     ) {
 
       hit++;
 
     }
 
-    /* 動物は同じだが場所が違う */
+  }
 
-    else if (
 
-      answer.indexOf(guess[i])
+  /* Blowを数える */
 
-      !== -1
+  for (
+    var j = 0;
+    j < 4;
+    j++
+  ) {
 
+    for (
+      var k = 0;
+      k < 4;
+      k++
     ) {
 
-      blow++;
+      if (
+        j !== k &&
+        guess[j] === answer[k]
+      ) {
+
+        blow++;
+
+      }
 
     }
 
   }
 
+
   return {
-
     hit: hit,
-
     blow: blow
-
   };
 
 }
 
-/* =========================
 
-   履歴に追加
-
-========================= */
+/* =========================================
+   履歴を追加
+========================================= */
 
 function addHistory(
-
+  player,
   guess,
-
   result
-
 ) {
 
   var row =
-
     document.createElement("tr");
+
 
   var playerName;
 
-  if (currentPlayer === 1) {
 
-    playerName = "🔵 P1";
+  if (player === 1) {
+
+    playerName =
+      "🔵 P1";
 
   } else {
 
-    playerName = "🔴 P2";
+    playerName =
+      "🔴 P2";
 
   }
 
+
   row.innerHTML =
-
     "<td>" +
-
     playerName +
-
     "</td>" +
 
     "<td class='animal-history'>" +
-
     guess.join(" ") +
-
     "</td>" +
 
     "<td>" +
-
     result.hit +
-
     " Hit<br>" +
-
     result.blow +
-
     " Blow" +
-
     "</td>";
 
-  historyBox.insertBefore(
 
-    row,
+  /*
+    insertBeforeではなく
+    appendChildで追加する
 
-    historyBox.firstChild
+    → 上から順番に
+       P1
+       P2
+       P1
+       P2
+    と並ぶ
+  */
 
-  );
+  historyBox.appendChild(row);
 
 }
 
-/* =========================
 
+/* =========================================
    判定ボタン
-
-========================= */
+========================================= */
 
 judgeButton.addEventListener(
-
   "click",
-
   function() {
+
+
+    /* ゲーム終了後 */
 
     if (finished) {
 
@@ -1136,139 +847,144 @@ judgeButton.addEventListener(
 
     }
 
-    /* 4つ選んでいるか */
+
+    /* 4つ選んでいない */
 
     if (selected.length !== 4) {
 
       statusBox.textContent =
-
         "⚠️ どうぶつを4つ選んでね";
 
       return;
 
     }
 
-    /* 判定する */
 
-    var result =
+    /*
+      今のプレイヤーを保存
 
+      ここが重要！
+
+      currentPlayerを後で変更しても
+      履歴には正しいプレイヤーが入る
+    */
+
+    var player =
+      currentPlayer;
+
+
+    /* 判定 */
+
+    var check =
       checkAnswer(selected);
+
 
     /* 回数を増やす */
 
-    attempts[
+    attempts[player - 1]++;
 
-      currentPlayer - 1
 
-    ]++;
+    /* スコア表示 */
 
     document.getElementById(
-
-      "score" + currentPlayer
-
+      "score" + player
     ).textContent =
+      attempts[player - 1];
 
-      attempts[
-
-        currentPlayer - 1
-
-      ];
 
     /* 履歴を追加 */
 
     addHistory(
-
+      player,
       selected,
-
-      result
-
+      check
     );
 
-    /* =====================
 
-       勝利判定
+    /* 結果表示 */
 
-    ===================== */
+    statusBox.textContent =
+      check.hit +
+      " Hit / " +
+      check.blow +
+      " Blow";
 
-    if (result.hit === 4) {
+
+    /* =================================
+       4 Hitなら勝利
+    ================================= */
+
+    if (check.hit === 4) {
+
 
       finished = true;
 
-      document.getElementById(
 
-        "secret"
+      /* 答えを表示 */
 
-      ).textContent =
-
+      secretBox.textContent =
         answer.join(" ");
 
-      if (currentPlayer === 1) {
+
+      /* 勝者表示 */
+
+      if (player === 1) {
 
         resultBox.textContent =
-
           "🔵 Player 1 🏆 WIN!";
 
       } else {
 
         resultBox.textContent =
-
           "🔴 Player 2 🏆 WIN!";
 
       }
 
-      statusBox.textContent =
 
+      statusBox.textContent =
         "🎉 完全正解！";
 
-      judgeButton.disabled = true;
+
+      /* 判定ボタンを無効化 */
+
+      judgeButton.disabled =
+        true;
+
 
       return;
 
     }
 
-    /* =====================
 
-       結果表示
+    /* =================================
+       まだ勝っていない
+    ================================= */
 
-    ===================== */
 
-    statusBox.textContent =
-
-      result.hit +
-
-      " Hit / " +
-
-      result.blow +
-
-      " Blow";
-
-    /* =====================
-
-       次のプレイヤーへ
-
-    ===================== */
+    /* 選択をリセット */
 
     selected = [];
 
-    buttons.forEach(
 
+    buttons.forEach(
       function(button) {
 
         button.classList.remove(
-
           "selected"
-
         );
 
       }
-
     );
+
 
     showSelected();
 
-    /* Playerを交代 */
 
-    if (currentPlayer === 1) {
+    /* =================================
+       プレイヤー交代
+    ================================= */
+
+    if (player === 1) {
 
       currentPlayer = 2;
 
@@ -1278,108 +994,119 @@ judgeButton.addEventListener(
 
     }
 
+
+    /* 次のプレイヤーを表示 */
+
     showPlayer();
 
-    /* ここが重要！
 
-       「次の人の番です」と表示 */
+    /* スマホを渡す */
 
     statusBox.textContent =
-
       "📱 スマホを次のプレイヤーへ！";
 
-  }
 
+  }
 );
 
-/* =========================
 
-   もう一度対戦
+/* =========================================
+   もう一度遊ぶ
+========================================= */
 
-========================= */
-
-document.getElementById(
-
-  "again"
-
-).addEventListener(
-
+againButton.addEventListener(
   "click",
-
   function() {
 
-    answer =
 
+    /* 答えを作り直す */
+
+    answer =
       createAnswer();
+
+
+    /* 選択をリセット */
 
     selected = [];
 
+
+    /* プレイヤー1から */
+
     currentPlayer = 1;
+
+
+    /* 回数リセット */
 
     attempts = [0, 0];
 
+
+    /* ゲーム継続 */
+
     finished = false;
 
+
+    /* 表示リセット */
+
+    secretBox.textContent =
+      "❓ ❓ ❓ ❓";
+
+
+    resultBox.textContent =
+      "";
+
+
+    statusBox.textContent =
+      "どうぶつを4つ選んでね";
+
+
     document.getElementById(
-
-      "secret"
-
-    ).textContent =
-
-      "？？？？";
-
-    document.getElementById(
-
       "score1"
-
     ).textContent = "0";
+
 
     document.getElementById(
-
       "score2"
-
     ).textContent = "0";
 
-    historyBox.innerHTML = "";
 
-    resultBox.textContent = "";
+    /* 履歴を消す */
 
-    judgeButton.disabled = false;
+    historyBox.innerHTML =
+      "";
+
+
+    /* 選択状態を消す */
 
     buttons.forEach(
-
       function(button) {
 
         button.classList.remove(
-
           "selected"
-
         );
 
       }
-
     );
+
+
+    /* 判定ボタンを復活 */
+
+    judgeButton.disabled =
+      false;
+
 
     showSelected();
 
     showPlayer();
 
-    statusBox.textContent =
-
-      "どうぶつを4つ選んでね";
-
   }
-
 );
 
-/* =========================
 
+/* =========================================
    最初のゲーム開始
-
-========================= */
+========================================= */
 
 answer =
-
   createAnswer();
 
 showSelected();
@@ -1389,5 +1116,4 @@ showPlayer();
 </script>
 
 </body>
-
 </html>
