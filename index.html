@@ -296,6 +296,41 @@ button {
   cursor: pointer;
 }
 
+.clear-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+}
+
+.button-row .clear-button {
+  flex: 1;
+}
+
+/* 同じどうぶつを重ねて選んだときの数 */
+
+.animal-button {
+  position: relative;
+}
+
+.animal-button[data-count]::after {
+  content: attr(data-count);
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  min-width: 30px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #1769d1;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.4;
+}
+
 /* ステータス */
 
 .status {
@@ -625,7 +660,8 @@ button {
     <div class="setup-title">🎩 みんなで たいせん</div>
 
     <div class="setup-desc">
-      1人が<strong>出題者</strong>になって、どうぶつを4つ ひみつに きめます。
+      1人が<strong>出題者</strong>になって、どうぶつを4つ ひみつに きめます
+      （同じどうぶつを くりかえし つかってもOK！）。
       ほかのみんなは<strong>挑戦者</strong>。じゅんばんに よそうして、
       きめた回数までに 4 Hit できたら<strong>挑戦者の勝ち</strong>！
       あてられなければ<strong>出題者の勝ち</strong>です。
@@ -753,9 +789,17 @@ button {
       </div>
 
 
-      <button id="clearButton" class="clear-button">
-        選び直す
-      </button>
+      <div class="button-row">
+
+        <button id="undoButton" class="clear-button">
+          ↩ 1つもどす
+        </button>
+
+        <button id="clearButton" class="clear-button">
+          選び直す
+        </button>
+
+      </div>
 
 
       <div id="candBox" class="cand-box hidden"></div>
@@ -883,14 +927,15 @@ var TRIES_MAX = 30;
 
 /* =========================================
    起動時にまとめて用意する
-   （6種類から4つ並べる 360通り）
+   （6種類から4つ並べる。同じどうぶつを
+     何回使ってもOKなので 6×6×6×6 = 1296通り）
 ========================================= */
 
 var allCands = [];
 
 (function buildAllCands() {
 
-  function rec(cur, usedFlags) {
+  function rec(cur) {
 
     if (cur.length === 4) {
 
@@ -902,25 +947,17 @@ var allCands = [];
 
     for (var i = 0; i < animals.length; i++) {
 
-      if (!usedFlags[i]) {
+      cur.push(animals[i]);
 
-        usedFlags[i] = true;
+      rec(cur);
 
-        cur.push(animals[i]);
-
-        rec(cur, usedFlags);
-
-        cur.pop();
-
-        usedFlags[i] = false;
-
-      }
+      cur.pop();
 
     }
 
   }
 
-  rec([], []);
+  rec([]);
 
 })();
 
@@ -1141,19 +1178,43 @@ function shuffle(list) {
 
 }
 
+/*
+  コンピューターの答えを作る
+
+  同じどうぶつが何回出てもOK
+  （4つとも同じ、もありえる）
+*/
+
 function createAnswer() {
 
-  return shuffle(animals).slice(0, 4);
+  var list = [];
+
+  for (var i = 0; i < 4; i++) {
+
+    list.push(animals[Math.floor(Math.random() * animals.length)]);
+
+  }
+
+  return list;
 
 }
 
-/* guess を ans に対して判定する */
+/*
+  guess を ans に対して判定する
+
+  Hit  ＝ どうぶつも場所も同じ数
+  Blow ＝ （どうぶつごとに、予想と答えの少ないほうの数を
+            ぜんぶ足した数）− Hit
+
+  同じどうぶつが重なっていても、
+  答えにある数までしか数えない
+*/
 
 function checkWith(guess, ans) {
 
   var hit = 0;
 
-  var blow = 0;
+  var common = 0;
 
   for (var i = 0; i < 4; i++) {
 
@@ -1165,21 +1226,33 @@ function checkWith(guess, ans) {
 
   }
 
-  for (var j = 0; j < 4; j++) {
+  for (var a = 0; a < animals.length; a++) {
+
+    var g = 0;
+
+    var s = 0;
 
     for (var k = 0; k < 4; k++) {
 
-      if (j !== k && guess[j] === ans[k]) {
+      if (guess[k] === animals[a]) {
 
-        blow++;
+        g++;
+
+      }
+
+      if (ans[k] === animals[a]) {
+
+        s++;
 
       }
 
     }
 
+    common += Math.min(g, s);
+
   }
 
-  return { hit: hit, blow: blow };
+  return { hit: hit, blow: common - hit };
 
 }
 
@@ -1389,10 +1462,10 @@ function showSelected() {
 function ruleHTML() {
 
   var common =
-    "② 6種類のどうぶつから4つ選びます。<br>" +
+    "② 6種類のどうぶつから4つ選びます。同じどうぶつを何回選んでもOK！（4つとも同じもあるよ）<br>" +
     "③ 「判定！」を押します。<br>" +
     "④ <strong>Hit</strong>＝どうぶつも場所も同じ<br>" +
-    "⑤ <strong>Blow</strong>＝どうぶつは同じだけど場所が違う<br>";
+    "⑤ <strong>Blow</strong>＝どうぶつは同じだけど場所が違う（同じどうぶつは、答えにある数までしか数えないよ）<br>";
 
   var html = "<strong>🎮 ルール</strong><br>";
 
@@ -1686,14 +1759,37 @@ function render() {
 
   showSelected();
 
+  /* 選んだ数を、ボタンの右上に ×2 のように表示する */
+
   for (var b = 0; b < buttons.length; b++) {
 
-    buttons[b].classList.toggle(
-      "selected",
-      selected.indexOf(buttons[b].dataset.animal) !== -1
-    );
+    var count = 0;
+
+    for (var s = 0; s < selected.length; s++) {
+
+      if (selected[s] === buttons[b].dataset.animal) {
+
+        count++;
+
+      }
+
+    }
+
+    buttons[b].classList.toggle("selected", count > 0);
+
+    if (count >= 2) {
+
+      buttons[b].setAttribute("data-count", "×" + count);
+
+    } else {
+
+      buttons[b].removeAttribute("data-count");
+
+    }
 
   }
+
+  $("undoButton").disabled = finished || selected.length === 0;
 
   judgeButton.textContent =
     (isParty && phase === "secret") ? "🔒 この答えで けってい" : "🔍 判定！";
@@ -1847,13 +1943,7 @@ buttons.forEach(function(button) {
       var animal = button.dataset.animal;
 
 
-      /* すでに選んでいる場合 */
-
-      if (selected.indexOf(animal) !== -1) {
-
-        return;
-
-      }
+      /* 同じどうぶつを何回選んでもOK */
 
 
       /* 4つ以上選べない */
@@ -1907,6 +1997,36 @@ clearButton.addEventListener(
     selected = [];
 
     setStatus("どうぶつを4つ選んでね");
+
+    render();
+
+  }
+);
+
+
+/* =========================================
+   1つもどす
+========================================= */
+
+$("undoButton").addEventListener(
+  "click",
+  function() {
+
+    if (finished || selected.length === 0) {
+      return;
+    }
+
+    selected.pop();
+
+    if (selected.length === 0) {
+
+      setStatus("どうぶつを4つ選んでね");
+
+    } else {
+
+      setStatus("あと " + (4 - selected.length) + " つ選んでね");
+
+    }
 
     render();
 
